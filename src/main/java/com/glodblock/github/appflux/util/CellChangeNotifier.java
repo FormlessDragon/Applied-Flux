@@ -1,4 +1,4 @@
-package com.glodblock.github.appflux.common.me.cell;
+package com.glodblock.github.appflux.util;
 
 import ae2.api.stacks.AEKey;
 import ae2.api.storage.MEStorageChangeListener;
@@ -13,11 +13,11 @@ import java.util.Objects;
  * Storage cells must publish every content change as a signed delta after the initial enumeration, and must reject
  * stale listeners through {@link MEStorageChangeListener#isValid(Object)} before every callback.
  */
-final class CellChangeNotifier {
+public final class CellChangeNotifier {
 
     private final List<Registration> listeners = new ArrayList<>();
 
-    void addListener(MEStorageChangeListener listener, Object verificationToken) {
+    public void addListener(MEStorageChangeListener listener, Object verificationToken) {
         Objects.requireNonNull(listener, "listener");
         for (Registration registration : this.listeners) {
             if (registration.listener == listener) {
@@ -27,7 +27,7 @@ final class CellChangeNotifier {
         this.listeners.add(new Registration(listener, verificationToken));
     }
 
-    void removeListener(MEStorageChangeListener listener) {
+    public void removeListener(MEStorageChangeListener listener) {
         this.listeners.removeIf(registration -> registration.listener == listener);
     }
 
@@ -37,7 +37,7 @@ final class CellChangeNotifier {
      * @param what  resource whose amount changed
      * @param delta signed amount added to or removed from the storage
      */
-    void onStackChange(AEKey what, long delta) {
+    public void onStackChange(AEKey what, long delta) {
         if (delta == 0) {
             return;
         }

@@ -1,13 +1,14 @@
 package com.glodblock.github.appflux.common.me.service;
 
-import ae2.api.networking.extensions.GridLogicExtensions;
 import ae2.api.networking.GridServices;
 import ae2.api.networking.IGridNode;
 import ae2.api.networking.IGridService;
 import ae2.api.networking.IGridServiceProvider;
+import ae2.api.networking.extensions.GridLogicExtensions;
 import ae2.core.definitions.AEBlocks;
 import ae2.core.definitions.AEParts;
 import com.glodblock.github.appflux.AppFlux;
+import com.glodblock.github.appflux.api.IEnergyDistributor;
 
 import javax.annotation.Nullable;
 import java.util.Collections;

@@ -9,6 +9,7 @@ import ae2.api.storage.cells.CellState;
 import ae2.api.storage.cells.StorageCell;
 import com.glodblock.github.appflux.common.me.key.FluxKey;
 import com.glodblock.github.appflux.common.me.key.type.EnergyType;
+import com.glodblock.github.appflux.util.CellChangeNotifier;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 

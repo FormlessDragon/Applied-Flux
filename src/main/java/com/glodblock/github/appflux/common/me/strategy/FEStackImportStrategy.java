@@ -3,23 +3,19 @@ package com.glodblock.github.appflux.common.me.strategy;
 import ae2.api.behaviors.StackImportStrategy;
 import ae2.api.behaviors.StackTransferContext;
 import ae2.api.config.Actionable;
+import com.glodblock.github.appflux.api.EnergyPort;
 import com.glodblock.github.appflux.common.me.key.FluxKey;
 import com.glodblock.github.appflux.common.me.key.type.EnergyType;
-import com.glodblock.github.appflux.util.AFUtil;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
-import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.IEnergyStorage;
 
 public class FEStackImportStrategy implements StackImportStrategy {
 
-    private final IEnergyStorage storage;
+    private final EnergyPort storage;
 
     public FEStackImportStrategy(WorldServer level, BlockPos fromPos, EnumFacing fromSide) {
-        TileEntity te = level.getTileEntity(fromPos);
-        this.storage = AFUtil.findCapability(te, fromSide, CapabilityEnergy.ENERGY);
+        this.storage = EnergyPort.find(level.getTileEntity(fromPos), fromSide);
     }
 
     @Override
@@ -31,17 +27,22 @@ public class FEStackImportStrategy implements StackImportStrategy {
         if (!context.isInFilter(key)) {
             return false;
         }
-        int simulated = storage.extractEnergy(key.getAmountPerOperation(), true);
+        long perOperation = key.getAmountPerOperation();
+        long simulated = storage.extract(perOperation * context.getOperationsRemaining(), true);
         if (simulated <= 0) {
             return false;
         }
-        long inserted = context.getInternalStorage().getInventory().insert(key, simulated, Actionable.SIMULATE, context.getActionSource());
-        if (inserted <= 0) {
+        var inventory = context.getInternalStorage().getInventory();
+        long space = inventory.insert(key, simulated, Actionable.SIMULATE, context.getActionSource());
+        if (space <= 0) {
             return false;
         }
-        int extracted = storage.extractEnergy(AFUtil.clampLong(inserted), false);
-        context.getInternalStorage().getInventory().insert(key, extracted, Actionable.MODULATE, context.getActionSource());
-        context.reduceOperationsRemaining(extracted);
-        return extracted > 0;
+        long extracted = storage.extract(space, false);
+        long inserted = inventory.insert(key, extracted, Actionable.MODULATE, context.getActionSource());
+        if (inserted < extracted) {
+            storage.receive(extracted - inserted, false);
+        }
+        context.reduceOperationsRemaining(Math.ceilDiv(inserted, perOperation));
+        return inserted > 0;
     }
 }

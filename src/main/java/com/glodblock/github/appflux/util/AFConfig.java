@@ -1,4 +1,4 @@
-package com.glodblock.github.appflux.util.config;
+package com.glodblock.github.appflux.util;
 
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;

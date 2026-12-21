@@ -13,8 +13,11 @@ import com.glodblock.github.appflux.common.me.strategy.FEContainerItemStrategy;
 import com.glodblock.github.appflux.common.me.strategy.FEExternalStorageStrategy;
 import com.glodblock.github.appflux.common.me.strategy.FEStackExportStrategy;
 import com.glodblock.github.appflux.common.me.strategy.FEStackImportStrategy;
-import com.glodblock.github.appflux.util.config.AFConfig;
+import com.glodblock.github.appflux.util.AFConfig;
+import com.glodblock.github.appflux.xmod.fluxnetworks.FluxNetworksIntegration;
+import com.glodblock.github.appflux.xmod.mek.MekanismIntegration;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -53,6 +56,12 @@ public class AppFlux {
         }
         FEContainerItemStrategy.register();
         EnergyDistributeService.register();
+        if (Loader.isModLoaded("mekanism")) {
+            MekanismIntegration.register();
+        }
+        if (Loader.isModLoaded("fluxnetworks")) {
+            FluxNetworksIntegration.register();
+        }
         proxy.init();
     }
 

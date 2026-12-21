@@ -4,33 +4,28 @@ import ae2.api.behaviors.StackExportStrategy;
 import ae2.api.behaviors.StackTransferContext;
 import ae2.api.config.Actionable;
 import ae2.api.stacks.AEKey;
+import com.glodblock.github.appflux.api.EnergyPort;
+import com.glodblock.github.appflux.common.me.energy.EnergyHandler;
 import com.glodblock.github.appflux.common.me.key.FluxKey;
 import com.glodblock.github.appflux.common.me.key.type.EnergyType;
-import com.glodblock.github.appflux.util.AFUtil;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
-import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.IEnergyStorage;
 
 public class FEStackExportStrategy implements StackExportStrategy {
 
-    private final IEnergyStorage storage;
+    private final EnergyPort storage;
 
     public FEStackExportStrategy(WorldServer level, BlockPos fromPos, EnumFacing fromSide) {
-        TileEntity te = level.getTileEntity(fromPos);
-        this.storage = AFUtil.findCapability(te, fromSide, CapabilityEnergy.ENERGY);
+        this.storage = EnergyPort.find(level.getTileEntity(fromPos), fromSide);
     }
 
     @Override
     public long transfer(StackTransferContext context, AEKey what, long amount) {
-        long pushed = push(what, amount, Actionable.SIMULATE);
-        if (pushed <= 0) {
+        if (storage == null || !FluxKey.of(EnergyType.FE).equals(what)) {
             return 0;
         }
-        long extracted = context.getInternalStorage().getInventory().extract(what, pushed, Actionable.MODULATE, context.getActionSource());
-        return push(what, extracted, Actionable.MODULATE);
+        return EnergyHandler.send(storage, amount, context.getInternalStorage().getInventory(), context.getActionSource());
     }
 
     @Override
@@ -38,6 +33,6 @@ public class FEStackExportStrategy implements StackExportStrategy {
         if (storage == null || !FluxKey.of(EnergyType.FE).equals(what)) {
             return 0;
         }
-        return storage.receiveEnergy(AFUtil.clampLong(amount), mode.isSimulate());
+        return storage.receive(amount, mode.isSimulate());
     }
 }

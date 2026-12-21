@@ -5,16 +5,14 @@ import ae2.api.config.PowerUnit;
 import ae2.api.networking.energy.IEnergyService;
 import ae2.api.networking.security.IActionSource;
 import ae2.api.networking.storage.IStorageService;
+import ae2.api.storage.MEStorage;
+import com.glodblock.github.appflux.api.EnergyPort;
+import com.glodblock.github.appflux.api.SendAction;
 import com.glodblock.github.appflux.common.me.key.FluxKey;
 import com.glodblock.github.appflux.common.me.key.type.EnergyType;
-import com.glodblock.github.appflux.util.config.AFConfig;
-import com.glodblock.github.appflux.util.AFUtil;
-import com.glodblock.github.appflux.xmod.mek.MekEnergyHelper;
+import com.glodblock.github.appflux.util.AFConfig;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.IEnergyStorage;
-import net.minecraftforge.fml.common.Loader;
 
 public final class EnergyHandler {
 
@@ -22,30 +20,29 @@ public final class EnergyHandler {
     }
 
     public static SendAction getHandler(TileEntity te, EnumFacing side) {
-        if (Loader.isModLoaded("mekanism")) {
-            return MekEnergyHelper.getHandler(te, side);
-        }
-        IEnergyStorage cap = AFUtil.findCapability(te, side, CapabilityEnergy.ENERGY);
-        if (cap != null) {
-            return (storage, source) -> sendFE(cap, storage, source);
-        }
-        return SendAction.NOOP;
+        EnergyPort target = EnergyPort.find(te, side);
+        return target == null ? SendAction.NOOP
+                : (storage, source) -> send(target, AFConfig.getFluxAccessorIO(), storage.getInventory(), source);
     }
 
-    private static void sendFE(IEnergyStorage accepter, IStorageService storage, IActionSource source) {
-        int toAdd = accepter.receiveEnergy(AFUtil.clampLong(AFConfig.getFluxAccessorIO()), true);
+    public static long send(EnergyPort target, long amount, MEStorage inventory, IActionSource source) {
+        if (amount <= 0) {
+            return 0;
+        }
+        long toAdd = Math.min(amount, target.receive(amount, true));
         if (toAdd <= 0) {
-            return;
+            return 0;
         }
-        long drained = storage.getInventory().extract(FluxKey.of(EnergyType.FE), toAdd, Actionable.MODULATE, source);
+        FluxKey key = FluxKey.of(EnergyType.FE);
+        long drained = inventory.extract(key, toAdd, Actionable.MODULATE, source);
         if (drained <= 0) {
-            return;
+            return 0;
         }
-        int accepted = accepter.receiveEnergy(AFUtil.clampLong(drained), false);
-        long diff = drained - accepted;
-        if (diff > 0) {
-            storage.getInventory().insert(FluxKey.of(EnergyType.FE), diff, Actionable.MODULATE, source);
+        long accepted = Math.clamp(target.receive(drained, false), 0L, drained);
+        if (accepted < drained) {
+            inventory.insert(key, drained - accepted, Actionable.MODULATE, source);
         }
+        return accepted;
     }
 
     public static void chargeNetwork(IEnergyService energy, IStorageService storage, IActionSource source) {
@@ -58,10 +55,4 @@ public final class EnergyHandler {
         }
     }
 
-    public interface SendAction {
-        SendAction NOOP = (storage, source) -> {
-        };
-
-        void send(IStorageService storage, IActionSource source);
-    }
 }

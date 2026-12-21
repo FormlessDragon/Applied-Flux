@@ -42,7 +42,7 @@ repositories {
 
 dependencies {
     // AppliedEnergistics2-Supergiant
-    modImplementation 'com.github.FormlessDragon:Applied-Energistics-2-Supergiant:v1.1.0'
+    modImplementation 'com.github.FormlessDragon:Applied-Energistics-2-Supergiant:v1.2.7'
     modImplementation 'curse.maven:mekanism-268560:2835175'
     modImplementation 'curse.maven:flux-networks-248020:3178199'
 

@@ -3,6 +3,8 @@ package com.glodblock.github.appflux.common.me.service;
 import ae2.api.networking.extensions.GridLogicContext;
 import ae2.api.networking.extensions.GridLogicExtension;
 import ae2.api.networking.storage.IStorageService;
+import com.glodblock.github.appflux.api.IEnergyDistributor;
+import com.glodblock.github.appflux.api.SendAction;
 import com.glodblock.github.appflux.common.AFItemAndBlock;
 import com.glodblock.github.appflux.common.me.energy.EnergyHandler;
 import com.glodblock.github.appflux.util.AFUtil;
@@ -13,7 +15,7 @@ import javax.annotation.Nullable;
 
 final class GridEnergyDistributor implements IEnergyDistributor, GridLogicExtension {
     private final GridLogicContext context;
-    private final EnergyHandler.SendAction[] actions = new EnergyHandler.SendAction[EnumFacing.VALUES.length];
+    private final SendAction[] actions = new SendAction[EnumFacing.VALUES.length];
     private EnergyDistributeService service;
 
     GridEnergyDistributor(GridLogicContext context) {
@@ -45,7 +47,7 @@ final class GridEnergyDistributor implements IEnergyDistributor, GridLogicExtens
                         && AFUtil.isWhiteListTE(neighbor, targetSide)
                         && AFUtil.shouldTryCast(neighbor, targetSide)
                         ? EnergyHandler.getHandler(neighbor, targetSide)
-                        : EnergyHandler.SendAction.NOOP;
+                        : SendAction.NOOP;
             }
             actions[side.ordinal()].send(storage, context.getActionSource());
         }

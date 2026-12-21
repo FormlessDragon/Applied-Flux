@@ -17,11 +17,12 @@ import ae2.api.util.AECableType;
 import ae2.parts.AEBasePart;
 import ae2.parts.PartModel;
 import com.glodblock.github.appflux.AppFlux;
+import com.glodblock.github.appflux.api.INeighborListener;
+import com.glodblock.github.appflux.api.SendAction;
 import com.glodblock.github.appflux.common.caps.NetworkFEPower;
 import com.glodblock.github.appflux.common.me.energy.EnergyHandler;
-import com.glodblock.github.appflux.util.config.AFConfig;
+import com.glodblock.github.appflux.util.AFConfig;
 import com.glodblock.github.appflux.util.AFUtil;
-import com.glodblock.github.appflux.util.helpers.INeighborListener;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
@@ -31,7 +32,7 @@ public class PartFluxAccessor extends AEBasePart implements INeighborListener, I
 
     public static final ResourceLocation MODEL = AppFlux.id("part/flux_accessor");
     private static final PartModel PART_MODEL = new PartModel(MODEL);
-    private final EnergyHandler.SendAction[] actions = new EnergyHandler.SendAction[6];
+    private final SendAction[] actions = new SendAction[6];
     private final IActionSource source = IActionSource.ofMachine(this);
     private final IEnergyStorage energyStorage = new NetworkFEPower(this::getStorage, source);
 
@@ -90,7 +91,7 @@ public class PartFluxAccessor extends AEBasePart implements INeighborListener, I
             actions[side.ordinal()] = AFUtil.isWhiteListTE(te, targetSide)
                     && AFUtil.shouldTryCast(te, targetSide)
                     ? EnergyHandler.getHandler(te, targetSide)
-                    : EnergyHandler.SendAction.NOOP;
+                    : SendAction.NOOP;
         }
         actions[side.ordinal()].send(storage, source);
         if (AFConfig.selfCharge()) {

@@ -1,4 +1,4 @@
-package com.glodblock.github.appflux.util.helpers;
+package com.glodblock.github.appflux.api;
 
 import net.minecraft.util.EnumFacing;
 
